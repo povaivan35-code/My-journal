@@ -52,3 +52,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;di
 .dominant .app-shell{color:#fff;--muted:#fff;--soft:#eee;text-shadow:0 1px 3px #000,0 0 8px #000}
 .dominant .detail-panel input,.dominant .detail-panel textarea,.dominant .amount-wrap{background:rgba(0,0,0,.45);color:#fff}
 .dominant .text-button,.dominant .button-quiet,.dominant .icon-button{background:rgba(0,0,0,.45);color:#fff;padding-inline:8px}
+
+/* Date pictures and full-screen viewer */
+.day-cell{cursor:pointer}
+.day-cell:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+.cell-button{position:absolute;right:4px;width:24px;height:24px;border:0;border-radius:7px;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;padding:0;text-shadow:none}
+.cell-add{bottom:4px}.cell-remove{top:4px}
+.viewer{width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;border:0;background:#000;color:#fff}
+.viewer[open]{display:flex;flex-direction:column}
+.viewer-stage{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.viewer-stage img{width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none}
+.viewer-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px}
+.viewer-bar button{min-width:40px;height:40px;padding:0 12px;border:1px solid #555;border-radius:10px;background:#1b1b1b;color:#fff}
+.viewer-bar button[hidden]{display:none}

@@ -1,4 +1,4 @@
-MY JOURNAL 2.3
+MY JOURNAL 2.4
 ===============
 
 FILES
@@ -27,10 +27,7 @@ WIN RATE / HARI TRADING
 Setiap tanggal dengan profit dihitung 1 win, dengan loss dihitung 1 loss.
 
 GAMBAR TANGGAL
-Pilih tanggal lalu "Pilih gambar" untuk mengisi kotak tanggal itu.
-
-SCREENSHOTS
-Multiple images can be attached to each day (up to 20 per date). Images are stored as Blobs in IndexedDB. Large screenshots may use significant browser storage; export backups regularly.
+Tombol + di kotak tanggal menambah gambar (maksimal 10). Klik kotaknya untuk layar penuh, geser dan zoom. Screenshot lama dipindahkan otomatis ke tanggalnya.
 
 BACKUP / RESTORE
 Backup exports a JSON file including entries, settings, and image data. Restore replaces the data currently stored in this browser, so export a backup first if you need to preserve the current journal.

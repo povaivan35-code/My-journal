@@ -80,13 +80,6 @@
             <div class="amount-wrap big-amount"><span id="currency-prefix">$</span><input id="result-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><button type="button" id="sign-toggle" aria-label="Ganti tanda plus atau minus">+/−</button><span id="currency-suffix">USD</span></div>
             <p class="field-hint">Ketik angka saja untuk profit. Beri tanda minus (−) di depan untuk loss.</p>
             <div class="result-preview"><strong id="entry-preview">$0.00</strong><span id="entry-status" class="status-pill neutral">No entry</span></div>
-            <div class="attachment-heading"><span class="field-label">Gambar tanggal</span><button type="button" id="add-cover" class="text-button">＋ Pilih gambar</button></div>
-            <input id="cover-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-            <div id="cover-preview" class="cover-preview" hidden><img alt="Gambar tanggal terpilih"><button type="button" id="remove-cover" class="button button-quiet">Hapus gambar tanggal</button></div>
-            <p class="field-hint">Gambar ini mengisi kotak tanggal di kalender dan langsung tersimpan.</p>
-            <div class="attachment-heading"><label class="field-label">Screenshots <span id="screenshot-count" class="optional">0 attached</span></label><button type="button" id="add-images" class="text-button">＋ Add images</button></div>
-            <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
-            <div id="image-list" class="image-list"><div class="empty-images">No screenshots yet</div></div>
             <label class="field-label" for="notes-input">Notes</label>
             <textarea id="notes-input" rows="3" maxlength="3000" placeholder="Write your setup, reason for entry, or daily reflection..."></textarea>
             <div class="form-actions"><button type="button" id="clear-entry" class="button button-quiet">Clear</button><button type="submit" class="button button-primary">Save entry</button></div>
@@ -110,7 +103,7 @@
     <div class="menu-divider"></div>
     <button class="menu-item" data-menu-action="appearance"><span>◐</span>Tampilan &amp; latar</button>
     <button class="menu-item" data-menu-action="about"><span>ⓘ</span>About</button>
-    <div class="menu-bottom"><span>My Journal · v2.3</span><button id="close-menu" class="button button-quiet">Close menu</button></div>
+    <div class="menu-bottom"><span>My Journal · v2.4</span><button id="close-menu" class="button button-quiet">Close menu</button></div>
   </nav>
 
   <dialog id="settings-dialog" class="app-dialog">
@@ -144,11 +137,17 @@
     <label class="field-label" for="bg-glass">Kepekatan kartu</label><input type="range" id="bg-glass" min="0" max="100">
     <div class="dialog-actions"><button type="button" id="appearance-cancel" class="button button-quiet">Batal</button><button type="button" id="appearance-save" class="button button-primary">Simpan tampilan</button></div>
   </dialog>
+  <input id="cover-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  <dialog id="viewer" class="viewer" aria-label="Gambar tanggal">
+    <div id="viewer-stage" class="viewer-stage"><img id="viewer-img" alt="Gambar tanggal"></div>
+    <div class="viewer-bar"><button id="viewer-prev" aria-label="Gambar sebelumnya">‹</button><span id="viewer-count"></span><button id="viewer-next" aria-label="Gambar berikutnya">›</button><button id="viewer-out" aria-label="Perkecil">−</button><button id="viewer-in" aria-label="Perbesar">＋</button><button id="viewer-fit">Pas layar</button><button id="viewer-add">Tambah</button><button id="viewer-remove">Hapus gambar</button><button id="viewer-close">Tutup</button></div>
+  </dialog>
   <input id="restore-input" type="file" accept="application/json,.json" hidden>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="database.js"></script>
   <script src="appearance.js"></script>
+  <script src="viewer.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
