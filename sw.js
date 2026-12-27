@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-journal-v2.2-cache';
+const CACHE_NAME = 'my-journal-v2.3-cache';
 const APP_FILES = ['./', './index.html', './style.css', './database.js', './appearance.js', './app.js', './manifest.json', './icons/icon.svg'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))); self.skipWaiting(); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))); self.clients.claim(); });

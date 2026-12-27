@@ -11,7 +11,7 @@
     ['Emas hitam', set('#d9a82e', '#0e0d0a', '#1c1a13', '#946c0a', '#f8f5ec')],
     ['Merah marun', set('#e5566d', '#180b0e', '#281318', '#b32f47', '#fbf0f1')]
   ];
-  const DEFAULTS = () => ({ colors: structuredClone(BASE), dim: 0, glass: 45, v: 2 });
+  const DEFAULTS = () => ({ colors: structuredClone(BASE), dim: 0, glass: 45, dominant: true, v: 2 });
   const VARS = ['--purple', '--purple2', '--on-accent', '--bg', '--bg2', '--panel', '--panel2', '--line', '--text', '--muted', '--soft'];
   let saved = DEFAULTS(), image = null, draft = null, draftImage = null, imageURL = null, shownImage = null;
 
@@ -28,6 +28,7 @@
     }
     const clamp = (n, min, max, d) => Number.isFinite(Number(n)) ? Math.min(max, Math.max(min, Number(n))) : d;
     if (value?.v === 2) { out.dim = clamp(value.dim, 0, 90, out.dim); out.glass = clamp(value.glass, 0, 100, out.glass); }
+    out.dominant = value?.dominant !== false;
     return out;
   }
 
@@ -53,6 +54,7 @@
     }
     root.classList.toggle('has-bg', Boolean(imageURL));
     put('--bg-image', imageURL ? `url("${imageURL}")` : 'none');
+    root.classList.toggle('dominant', Boolean(imageURL) && look.dominant);
     put('--bg-dim', `${look.dim}%`); put('--glass', `${look.glass}%`);
     document.querySelector('meta[name="theme-color"]').content = c.bg;
   }
@@ -60,16 +62,16 @@
   function syncControls() {
     const c = draft.colors[mode()];
     $('color-accent').value = c.accent; $('color-bg').value = c.bg; $('color-panel').value = c.panel;
-    $('bg-dim').value = draft.dim; $('bg-glass').value = draft.glass;
+    $('bg-dominant').checked = draft.dominant; $('bg-dim').value = draft.dim; $('bg-glass').value = draft.glass;
     $('bg-remove').disabled = !draftImage;
     $('bg-status').textContent = draftImage ? 'Gambar latar terpasang.' : 'Belum ada gambar latar.';
     $('color-mode-label').textContent = mode() === 'light' ? 'mode terang' : 'mode gelap';
   }
 
   /* Downscale large photos so they do not fill browser storage. */
-  async function shrink(file) {
+  async function shrink(file, max = 2560) {
     const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 2560 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
@@ -91,13 +93,14 @@
       $('preset-list').append(button);
     });
     ['accent', 'bg', 'panel'].forEach(key => $(`color-${key}`).addEventListener('input', e => { draft.colors[mode()][key] = e.target.value; apply(); }));
+    $('bg-dominant').addEventListener('change', e => { draft.dominant = e.target.checked; apply(); });
     $('bg-dim').addEventListener('input', e => { draft.dim = Number(e.target.value); apply(); });
     $('bg-glass').addEventListener('input', e => { draft.glass = Number(e.target.value); apply(); });
     $('bg-pick').addEventListener('click', () => $('bg-input').click());
     $('bg-input').addEventListener('change', async e => {
       const file = e.target.files[0]; e.target.value = '';
       if (!file) return;
-      try { const blob = await shrink(file); if (!draft) return; draftImage = blob; apply(); syncControls(); }
+      try { const blob = await shrink(file); if (!draft) return; draftImage = blob; draft.dominant = true; apply(); syncControls(); }
       catch { $('bg-status').textContent = 'Gambar tidak bisa dibaca. Coba file JPG, PNG, atau WebP.'; }
     });
     $('bg-remove').addEventListener('click', () => { draftImage = null; apply(); syncControls(); });
@@ -119,7 +122,7 @@
   }
 
   window.Appearance = {
-    init, apply, open, sanitize,
+    init, apply, open, sanitize, shrink,
     get settings() { return saved; },
     get image() { return image; },
     restore(look, pic) { saved = look; image = pic; apply(); }

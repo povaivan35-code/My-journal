@@ -38,3 +38,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;di
 .app-dialog input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--purple)}
 .bg-actions{display:flex;gap:9px}
 .button:disabled{opacity:.45;cursor:default}
+
+.dominant-option{display:flex;gap:8px;align-items:center;font-size:12px;margin-bottom:10px}
+.app-dialog .dominant-option input{width:auto}
+.day-cell.has-cover{background-size:cover;background-position:center;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
+.day-cell.has-cover .day-number,.day-cell.has-cover .day-meta{color:#fff}
+.day-cell.has-cover .day-pnl{background:rgba(0,0,0,.65);border-radius:6px;padding:2px 5px;margin-top:auto}
+.cover-preview{display:grid;gap:8px}.cover-preview[hidden]{display:none}
+.cover-preview img{width:100%;max-height:150px;object-fit:cover;border-radius:10px}
+.dominant .summary-card,.dominant .panel,.dominant .topbar{background:transparent;box-shadow:none;border-color:transparent}
+.dominant .calendar-heading,.dominant .weekday,.dominant .day-cell{border-color:rgba(255,255,255,.18)}
+.dominant .day-cell:not(.has-cover):not(.selected):not(:hover){background:transparent}
+.dominant .app-shell{color:#fff;--muted:#fff;--soft:#eee;text-shadow:0 1px 3px #000,0 0 8px #000}
+.dominant .detail-panel input,.dominant .detail-panel textarea,.dominant .amount-wrap{background:rgba(0,0,0,.45);color:#fff}
+.dominant .text-button,.dominant .button-quiet,.dominant .icon-button{background:rgba(0,0,0,.45);color:#fff;padding-inline:8px}

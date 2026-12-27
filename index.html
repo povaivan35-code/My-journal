@@ -49,7 +49,7 @@
         </article>
         <article class="summary-card trades-card">
           <span class="summary-icon">▥</span>
-          <div class="summary-copy"><span class="summary-label">Total Trades</span><strong id="total-trades" class="summary-value">0</strong><small>This month</small></div>
+          <div class="summary-copy"><span class="summary-label">Hari trading</span><strong id="total-trades" class="summary-value">0</strong><small>This month</small></div>
           <span class="summary-spark spark-muted" aria-hidden="true">▂▃▅▇</span>
         </article>
       </section>
@@ -80,13 +80,10 @@
             <div class="amount-wrap big-amount"><span id="currency-prefix">$</span><input id="result-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><button type="button" id="sign-toggle" aria-label="Ganti tanda plus atau minus">+/−</button><span id="currency-suffix">USD</span></div>
             <p class="field-hint">Ketik angka saja untuk profit. Beri tanda minus (−) di depan untuk loss.</p>
             <div class="result-preview"><strong id="entry-preview">$0.00</strong><span id="entry-status" class="status-pill neutral">No entry</span></div>
-            <details id="more-fields" class="more-fields"><summary>Detail tambahan (opsional)</summary>
-              <label class="field-label" for="pair-input">Pair / Instrument</label>
-              <input id="pair-input" type="text" maxlength="24" placeholder="e.g. XAUUSD">
-              <div class="field-row"><label class="field-label" for="wins-input">Wins</label><label class="field-label" for="losses-input">Losses</label></div>
-              <div class="field-row"><input id="wins-input" type="number" min="0" step="1" inputmode="numeric" placeholder="otomatis"><input id="losses-input" type="number" min="0" step="1" inputmode="numeric" placeholder="otomatis"></div>
-              <p class="field-hint">Kalau dikosongkan, profit dihitung 1 win dan loss dihitung 1 loss.</p>
-            </details>
+            <div class="attachment-heading"><span class="field-label">Gambar tanggal</span><button type="button" id="add-cover" class="text-button">＋ Pilih gambar</button></div>
+            <input id="cover-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            <div id="cover-preview" class="cover-preview" hidden><img alt="Gambar tanggal terpilih"><button type="button" id="remove-cover" class="button button-quiet">Hapus gambar tanggal</button></div>
+            <p class="field-hint">Gambar ini mengisi kotak tanggal di kalender dan langsung tersimpan.</p>
             <div class="attachment-heading"><label class="field-label">Screenshots <span id="screenshot-count" class="optional">0 attached</span></label><button type="button" id="add-images" class="text-button">＋ Add images</button></div>
             <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
             <div id="image-list" class="image-list"><div class="empty-images">No screenshots yet</div></div>
@@ -113,7 +110,7 @@
     <div class="menu-divider"></div>
     <button class="menu-item" data-menu-action="appearance"><span>◐</span>Tampilan &amp; latar</button>
     <button class="menu-item" data-menu-action="about"><span>ⓘ</span>About</button>
-    <div class="menu-bottom"><span>My Journal · v2.2</span><button id="close-menu" class="button button-quiet">Close menu</button></div>
+    <div class="menu-bottom"><span>My Journal · v2.3</span><button id="close-menu" class="button button-quiet">Close menu</button></div>
   </nav>
 
   <dialog id="settings-dialog" class="app-dialog">
@@ -139,6 +136,7 @@
     <span class="field-label"><span>Warna custom (<span id="color-mode-label">mode gelap</span>)</span></span>
     <div class="color-row"><label>Aksen<input type="color" id="color-accent"></label><label>Latar<input type="color" id="color-bg"></label><label>Kartu<input type="color" id="color-panel"></label></div>
     <span class="field-label">Gambar latar dari perangkat</span>
+    <label class="dominant-option"><input type="checkbox" id="bg-dominant"> Gambar sangat dominan (kalender dan kartu tembus pandang)</label>
     <div class="bg-actions"><button type="button" id="bg-pick" class="button button-quiet">Pilih gambar</button><button type="button" id="bg-remove" class="button button-quiet">Hapus gambar</button></div>
     <input type="file" id="bg-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
     <p id="bg-status" class="field-hint" role="status"></p>

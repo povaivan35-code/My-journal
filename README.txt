@@ -1,4 +1,4 @@
-MY JOURNAL 2.2
+MY JOURNAL 2.3
 ===============
 
 FILES
@@ -23,8 +23,11 @@ HOW EQUITY WORKS
 Total Equity = Starting Balance + sum of all saved daily PnL entries across all dates.
 Changing an older date recalculates the total automatically. Viewing a different month does not reset equity.
 
-WIN RATE / TRADE COUNT
-Enter the number of wins and losses for each day. Monthly win rate and total trades are calculated from the selected month only. The daily PnL is entered as a signed amount: positive for profit, negative for loss.
+WIN RATE / HARI TRADING
+Setiap tanggal dengan profit dihitung 1 win, dengan loss dihitung 1 loss.
+
+GAMBAR TANGGAL
+Pilih tanggal lalu "Pilih gambar" untuk mengisi kotak tanggal itu.
 
 SCREENSHOTS
 Multiple images can be attached to each day (up to 20 per date). Images are stored as Blobs in IndexedDB. Large screenshots may use significant browser storage; export backups regularly.

@@ -21,8 +21,8 @@
   function monthStats() {
     const entries = monthlyEntries();
     const pnl = entries.reduce((sum, entry) => sum + entryPnL(entry), 0);
-    const wins = entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.wins || 0)), 0);
-    const losses = entries.reduce((sum, entry) => sum + Math.max(0, Number(entry.losses || 0)), 0);
+    const wins = entries.filter(entry => entryPnL(entry) > 0).length;
+    const losses = entries.filter(entry => entryPnL(entry) < 0).length;
     const trades = wins + losses;
     return { pnl, wins, losses, trades, rate: trades ? wins / trades * 100 : 0 };
   }
@@ -61,11 +61,28 @@
       cell.type = 'button';
       cell.className = `day-cell${inMonth ? '' : ' outside-month'}${iso === state.selectedDate ? ' selected' : ''}${entry && pnl > 0 ? ' has-profit' : entry && pnl < 0 ? ' has-loss' : ''}`;
       cell.setAttribute('aria-label', `${formatDate(iso)}${entry ? `, ${signedMoney(pnl)}` : ''}`);
-      cell.innerHTML = `<span class="day-number">${date.getDate()}</span>${entry ? `<span class="day-pnl ${pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : ''}">${escapeHTML(signedMoney(pnl))}</span><span class="day-meta">${Number(entry.wins || 0) + Number(entry.losses || 0)} trades${entry.images?.length ? ` · ${entry.images.length} img` : ''}</span>` : '<span class="day-empty"></span>'}`;
+      cell.innerHTML = `<span class="day-number">${date.getDate()}</span>${entry ? `<span class="day-pnl ${pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : ''}">${escapeHTML(signedMoney(pnl))}</span><span class="day-meta">${entry.images?.length ? `${entry.images.length} img` : ''}</span>` : '<span class="day-empty"></span>'}`;
+      if (coverURL(iso)) { cell.classList.add('has-cover'); cell.style.backgroundImage = `url("${coverURL(iso)}")`; }
       cell.addEventListener('click', () => selectDate(iso));
       grid.appendChild(cell);
     }
   }
+
+  const covers = { files: {}, urls: {} };
+  function coverURL(date) { if (!covers.files[date]) return null; return covers.urls[date] ||= URL.createObjectURL(covers.files[date]); }
+  function renderCover() {
+    const url = coverURL(state.selectedDate);
+    $('cover-preview').hidden = !url;
+    if (url) $('cover-preview').querySelector('img').src = url;
+  }
+  async function setCover(date, blob) {
+    const next = { ...covers.files };
+    if (blob) next[date] = blob; else delete next[date];
+    await JournalDB.setSetting('covers', next);
+    if (covers.urls[date]) URL.revokeObjectURL(covers.urls[date]);
+    delete covers.urls[date]; covers.files = next; renderCover(); renderCalendar();
+  }
+  function loadCovers(files) { Object.values(covers.urls).forEach(url => URL.revokeObjectURL(url)); covers.urls = {}; covers.files = files || {}; }
 
   function renderImages() {
     const list = $('image-list');
@@ -99,13 +116,9 @@
     const entry = findEntry(date);
     state.existingImages = entry?.images ? [...entry.images] : [];
     $('selected-date-title').textContent = formatDate(date);
-    $('pair-input').value = entry?.pair || '';
-    $('wins-input').value = entry && !entry.autoCount ? entry.wins : '';
-    $('losses-input').value = entry && !entry.autoCount ? entry.losses : '';
-    $('more-fields').open = Boolean(entry && (entry.pair || !entry.autoCount && (entry.wins || entry.losses)));
     $('result-input').value = entry ? entry.pnl : '';
     $('notes-input').value = entry?.notes || '';
-    updateEntryPreview(); renderCalendar(); renderImages();
+    updateEntryPreview(); renderCalendar(); renderImages(); renderCover();
   }
 
   /* "150" = profit, "-150" = loss. Returns null when empty, NaN when unreadable. */
@@ -134,13 +147,10 @@
     const pnlText = $('result-input').value.trim();
     const amount = parseAmount(pnlText);
     if (Number.isNaN(amount)) { showToast('Angka profit/loss tidak terbaca. Contoh: 150 atau -75.'); return; }
-    const autoCount = !$('wins-input').value && !$('losses-input').value;
-    const wins = autoCount ? Number(amount > 0) : Math.max(0, Math.floor(Number($('wins-input').value || 0)));
-    const losses = autoCount ? Number(amount < 0) : Math.max(0, Math.floor(Number($('losses-input').value || 0)));
-    const hasContent = pnlText !== '' || wins || losses || $('pair-input').value.trim() || $('notes-input').value.trim() || state.existingImages.length || state.pendingImages.length;
+    const hasContent = pnlText !== '' || $('notes-input').value.trim() || state.existingImages.length || state.pendingImages.length;
     if (!hasContent) { showToast('Add a PnL result, trade count, note or screenshot first.'); return; }
     const images = [...state.existingImages, ...await Promise.all(state.pendingImages.map(async file => ({ name: file.name, type: file.type, blob: file })) )];
-    const entry = { date: state.selectedDate, pnl: amount ?? 0, wins, losses, autoCount, pair: $('pair-input').value.trim(), notes: $('notes-input').value.trim(), images, updatedAt: new Date().toISOString() };
+    const entry = { date: state.selectedDate, pnl: amount ?? 0, notes: $('notes-input').value.trim(), images, updatedAt: new Date().toISOString() };
     try {
       await JournalDB.saveEntry(entry);
       state.entries = await JournalDB.getAllEntries(); state.pendingImages = []; state.existingImages = [...images];
@@ -153,7 +163,7 @@
     try {
       await JournalDB.deleteEntry(state.selectedDate);
       state.entries = await JournalDB.getAllEntries(); state.pendingImages = []; state.existingImages = [];
-      $('pair-input').value = ''; $('wins-input').value = ''; $('losses-input').value = ''; $('result-input').value = ''; $('notes-input').value = '';
+      $('result-input').value = ''; $('notes-input').value = '';
       renderAll(); renderImages(); updateEntryPreview(); showToast('Daily entry cleared. Equity recalculated.');
     } catch (error) { console.error(error); showToast('Could not clear this entry.'); }
   }
@@ -167,7 +177,7 @@
   async function exportBackup() {
     try {
       const entries = await JournalDB.getAllEntries();
-      const payload = { app: 'My Journal', version: 2, exportedAt: new Date().toISOString(), settings: state.settings, appearance: Appearance.settings, background: Appearance.image ? await blobToDataURL(Appearance.image) : null, entries: await Promise.all(entries.map(async entry => ({ ...entry, images: await Promise.all((entry.images || []).map(async image => ({ name: image.name, type: image.type, data: await blobToDataURL(image.blob) }))) }))) };
+      const payload = { app: 'My Journal', version: 2, exportedAt: new Date().toISOString(), settings: state.settings, covers: Object.fromEntries(await Promise.all(Object.entries(covers.files).map(async ([date, blob]) => [date, await blobToDataURL(blob)]))), appearance: Appearance.settings, background: Appearance.image ? await blobToDataURL(Appearance.image) : null, entries: await Promise.all(entries.map(async entry => ({ ...entry, images: await Promise.all((entry.images || []).map(async image => ({ name: image.name, type: image.type, data: await blobToDataURL(image.blob) }))) }))) };
       const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       downloadBlob(blob, `my-journal-backup-${toISODate(new Date())}.json`); showToast('Backup exported.');
     } catch (error) { console.error(error); showToast('Backup failed.'); }
@@ -185,7 +195,8 @@
       const settings = { startingBalance: Number(payload.settings.startingBalance || 0), currency: payload.settings.currency || 'USD', theme: payload.settings.theme || 'dark' };
       const look = 'appearance' in payload ? Appearance.sanitize(payload.appearance) : Appearance.settings;
       const picture = 'background' in payload ? (payload.background ? dataURLToBlob(payload.background) : null) : Appearance.image;
-      await JournalDB.replaceAll(entries, { ...settings, appearance: look, bgImage: picture }); state.entries = await JournalDB.getAllEntries(); state.settings = settings; Appearance.restore(look, picture); applyTheme(settings.theme); await selectDate(state.selectedDate); renderAll(); showToast('Backup restored successfully.');
+      const dateImages = payload.covers ? Object.fromEntries(Object.entries(payload.covers).map(([date, data]) => [date, dataURLToBlob(data)])) : covers.files;
+      await JournalDB.replaceAll(entries, { ...settings, covers: dateImages, appearance: look, bgImage: picture }); state.entries = await JournalDB.getAllEntries(); state.settings = settings; Appearance.restore(look, picture); loadCovers(dateImages); applyTheme(settings.theme); await selectDate(state.selectedDate); renderAll(); showToast('Backup restored successfully.');
     } catch (error) { console.error(error); showToast(error.message || 'Could not restore this backup.'); }
     finally { $('restore-input').value = ''; }
   }
@@ -200,6 +211,14 @@
     $('clear-entry').addEventListener('click', clearCurrentEntry);
     $('result-input').addEventListener('input', updateEntryPreview);
     $('sign-toggle').addEventListener('click', () => { const input = $('result-input'), v = input.value.trim(); input.value = /^[-−]/.test(v) ? v.slice(1) : `-${v.replace(/^\+/, '')}`; input.focus(); updateEntryPreview(); });
+    $('add-cover').addEventListener('click', () => $('cover-input').click());
+    $('cover-input').addEventListener('change', async event => {
+      const file = event.target.files[0], date = state.selectedDate; event.target.value = '';
+      if (!file) return;
+      try { await setCover(date, await Appearance.shrink(file, 700)); showToast('Gambar tanggal tersimpan.'); }
+      catch { showToast('Gambar tidak bisa disimpan. Coba file lain.'); }
+    });
+    $('remove-cover').addEventListener('click', () => setCover(state.selectedDate, null).catch(() => showToast('Gambar tidak bisa dihapus.')));
     $('add-images').addEventListener('click', () => $('image-input').click());
     $('image-input').addEventListener('change', event => {
       const files = [...event.target.files].filter(file => file.type.startsWith('image/'));
@@ -221,7 +240,7 @@
       if (action === 'backup') await exportBackup();
       if (action === 'restore') $('restore-input').click();
       if (action === 'appearance') Appearance.open();
-      if (action === 'about') openInfo('About My Journal', '<p>A private, local-first trading PnL calendar. Your journal entries and screenshots stay in this browser on this device unless you export a backup.</p><p><strong>Version 2.2</strong></p>');
+      if (action === 'about') openInfo('About My Journal', '<p>A private, local-first trading PnL calendar. Your journal entries and screenshots stay in this browser on this device unless you export a backup.</p><p><strong>Version 2.3</strong></p>');
     });
     $('settings-form').addEventListener('submit', async event => {
       event.preventDefault(); state.settings.startingBalance = Number($('starting-balance').value || 0); state.settings.currency = $('currency-select').value;
@@ -239,7 +258,7 @@
       state.settings.startingBalance = Number(await JournalDB.getSetting('startingBalance', 100));
       state.settings.currency = await JournalDB.getSetting('currency', 'USD');
       state.settings.theme = await JournalDB.getSetting('theme', 'dark');
-      applyTheme(state.settings.theme); await Appearance.init(); bindEvents(); renderAll(); await selectDate(state.selectedDate);
+      applyTheme(state.settings.theme); await Appearance.init(); loadCovers(await JournalDB.getSetting('covers', {})); bindEvents(); renderAll(); await selectDate(state.selectedDate);
       if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error));
     } catch (error) { console.error(error); showToast('Could not open local database. Try a current browser.'); }
   }
