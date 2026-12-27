@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121b">
+  <meta name="description" content="A personal trading PnL calendar.">
+  <title>My Journal — Personal Trading PnL Calendar</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="My Journal dashboard">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 36V27h8v9H7Zm13 0V18h8v18h-8Zm13 0V9h8v27h-8Z"/><path d="m7 20 11-8 8 4L40 4" class="brand-line"/><path d="M32 4h8v8" class="brand-line"/></svg></span>
+        <span><strong>My Journal</strong><small>Personal Trading PnL Calendar</small></span>
+      </a>
+      <div class="top-actions">
+        <div class="theme-switch" role="group" aria-label="Appearance">
+          <button id="light-theme" class="theme-button" aria-label="Light theme" title="Light theme">☼</button>
+          <button id="dark-theme" class="theme-button active" aria-label="Dark theme" title="Dark theme">☾</button>
+        </div>
+        <button id="menu-toggle" class="icon-button menu-button" aria-label="Open menu" aria-expanded="false">☰</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="summary-grid" aria-label="Monthly summary">
+        <article class="summary-card pnl-card">
+          <span class="summary-icon">↗</span>
+          <div class="summary-copy"><span class="summary-label">Monthly PnL</span><strong id="monthly-pnl" class="summary-value positive">$0.00</strong><small id="monthly-pnl-caption">Selected month</small></div>
+          <span class="summary-spark spark-green" aria-hidden="true">⌁</span>
+        </article>
+        <article class="summary-card equity-card">
+          <span class="summary-icon">▣</span>
+          <div class="summary-copy"><span class="summary-label">Total Equity</span><strong id="total-equity" class="summary-value">$0.00</strong><small id="equity-caption">Starting balance + all recorded PnL</small></div>
+          <span class="summary-spark spark-purple" aria-hidden="true">⌁</span>
+        </article>
+        <article class="summary-card win-card">
+          <span class="summary-icon trophy">★</span>
+          <div class="summary-copy win-copy">
+            <span class="summary-label">Win Rate</span>
+            <strong id="win-rate" class="summary-value">—</strong>
+            <div class="progress-track"><span id="win-progress" class="progress-fill"></span></div>
+            <small id="win-caption">0 Wins / 0 Losses</small>
+          </div>
+        </article>
+        <article class="summary-card trades-card">
+          <span class="summary-icon">▥</span>
+          <div class="summary-copy"><span class="summary-label">Total Trades</span><strong id="total-trades" class="summary-value">0</strong><small>This month</small></div>
+          <span class="summary-spark spark-muted" aria-hidden="true">▂▃▅▇</span>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <section class="calendar-panel panel" aria-label="PnL calendar">
+          <div class="calendar-heading">
+            <div class="month-controls">
+              <button id="previous-month" class="icon-button" aria-label="Previous month">‹</button>
+              <button id="next-month" class="icon-button" aria-label="Next month">›</button>
+              <h1 id="month-title">December 2026</h1>
+            </div>
+            <div class="view-label">MONTH</div>
+          </div>
+          <div class="calendar-grid" id="calendar-grid">
+            <div class="weekday">Sun</div><div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div><div class="weekday">Fri</div><div class="weekday">Sat</div>
+          </div>
+          <div class="calendar-legend"><span><i class="legend-dot profit-dot"></i>Profit</span><span><i class="legend-dot loss-dot"></i>Loss</span><span><i class="legend-dot selected-dot"></i>Selected day</span></div>
+        </section>
+
+        <aside class="detail-panel panel" aria-label="Selected day details">
+          <div class="detail-heading">
+            <div class="detail-date-icon">▦</div>
+            <div><span class="eyebrow">DAILY ENTRY</span><h2 id="selected-date-title">December 28, 2026</h2></div>
+          </div>
+          <form id="entry-form">
+            <div class="result-preview"><strong id="entry-preview" class="positive">$0.00</strong><span id="entry-status" class="status-pill neutral">No entry</span></div>
+            <label class="field-label" for="pair-input">Pair / Instrument <span class="optional">Optional</span></label>
+            <input id="pair-input" type="text" maxlength="24" placeholder="e.g. XAUUSD">
+            <div class="field-row">
+              <label class="field-label" for="wins-input">Wins</label>
+              <label class="field-label" for="losses-input">Losses</label>
+            </div>
+            <div class="field-row">
+              <input id="wins-input" type="number" min="0" step="1" value="0" inputmode="numeric">
+              <input id="losses-input" type="number" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <label class="field-label" for="result-input">Daily PnL</label>
+            <div class="amount-wrap"><span id="currency-prefix">$</span><input id="result-input" type="number" step="0.01" placeholder="0.00" inputmode="decimal"><span id="currency-suffix">USD</span></div>
+            <p class="field-hint">Enter a positive amount for profit or a negative amount for loss.</p>
+            <div class="attachment-heading"><label class="field-label">Screenshots <span id="screenshot-count" class="optional">0 attached</span></label><button type="button" id="add-images" class="text-button">＋ Add images</button></div>
+            <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+            <div id="image-list" class="image-list"><div class="empty-images">No screenshots yet</div></div>
+            <label class="field-label" for="notes-input">Notes</label>
+            <textarea id="notes-input" rows="3" maxlength="3000" placeholder="Write your setup, reason for entry, or daily reflection..."></textarea>
+            <div class="form-actions"><button type="button" id="clear-entry" class="button button-quiet">Clear</button><button type="submit" class="button button-primary">Save entry</button></div>
+            <p id="save-feedback" class="save-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </aside>
+      </section>
+      <footer class="app-footer"><span>My Journal</span><span>Private · Stored on this device</span></footer>
+    </main>
+  </div>
+
+  <div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-label="Main menu" aria-hidden="true">
+    <div class="menu-brand"><span class="menu-brand-mark">▥</span><div><strong>My Journal</strong><small>Personal workspace</small></div></div>
+    <button class="menu-item active" data-menu-action="dashboard"><span>⌂</span>Dashboard</button>
+    <button class="menu-item" data-menu-action="settings"><span>⚙</span>Account Settings</button>
+    <button class="menu-item" data-menu-action="equity"><span>↗</span>Equity Overview</button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-menu-action="backup"><span>☁</span>Backup Data</button>
+    <button class="menu-item" data-menu-action="restore"><span>⤒</span>Restore Data</button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-menu-action="appearance"><span>◐</span>Tampilan &amp; latar</button>
+    <button class="menu-item" data-menu-action="about"><span>ⓘ</span>About</button>
+    <div class="menu-bottom"><span>My Journal · v2.1</span><button id="close-menu" class="button button-quiet">Close menu</button></div>
+  </nav>
+
+  <dialog id="settings-dialog" class="app-dialog">
+    <form method="dialog" id="settings-form">
+      <div class="dialog-heading"><div><span class="eyebrow">PREFERENCES</span><h2>Account Settings</h2></div><button class="icon-button dialog-close" aria-label="Close">×</button></div>
+      <label class="field-label" for="starting-balance">Starting balance</label>
+      <input id="starting-balance" type="number" step="0.01" inputmode="decimal" placeholder="100.00">
+      <p class="field-hint">Equity is calculated as starting balance plus all saved daily PnL, across every month.</p>
+      <label class="field-label" for="currency-select">Display currency</label>
+      <select id="currency-select"><option value="USD">USD — US Dollar</option><option value="IDR">IDR — Indonesian Rupiah</option><option value="EUR">EUR — Euro</option></select>
+      <div class="dialog-actions"><button type="button" class="button button-quiet" data-close-dialog>Cancel</button><button type="submit" class="button button-primary">Save settings</button></div>
+    </form>
+  </dialog>
+  <dialog id="info-dialog" class="app-dialog">
+    <div class="dialog-heading"><div><span class="eyebrow" id="info-eyebrow">MY JOURNAL</span><h2 id="info-title">About</h2></div><button class="icon-button dialog-close" data-close-dialog aria-label="Close">×</button></div>
+    <div id="info-content" class="info-content"></div>
+    <div class="dialog-actions"><button class="button button-primary" data-close-dialog>Got it</button></div>
+  </dialog>
+  <dialog id="appearance-dialog" class="app-dialog appearance-dialog" aria-labelledby="appearance-title">
+    <div class="dialog-heading"><h2 id="appearance-title">Tampilan &amp; latar</h2><button type="button" id="appearance-x" class="icon-button dialog-close" aria-label="Tutup">×</button></div>
+    <span class="field-label">Tema siap pakai</span>
+    <div id="preset-list" class="preset-list"></div>
+    <span class="field-label"><span>Warna custom (<span id="color-mode-label">mode gelap</span>)</span></span>
+    <div class="color-row"><label>Aksen<input type="color" id="color-accent"></label><label>Latar<input type="color" id="color-bg"></label><label>Kartu<input type="color" id="color-panel"></label></div>
+    <span class="field-label">Gambar latar dari perangkat</span>
+    <div class="bg-actions"><button type="button" id="bg-pick" class="button button-quiet">Pilih gambar</button><button type="button" id="bg-remove" class="button button-quiet">Hapus gambar</button></div>
+    <input type="file" id="bg-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    <p id="bg-status" class="field-hint" role="status"></p>
+    <label class="field-label" for="bg-dim">Redupkan gambar</label><input type="range" id="bg-dim" min="0" max="90">
+    <label class="field-label" for="bg-glass">Kepekatan kartu</label><input type="range" id="bg-glass" min="40" max="100">
+    <div class="dialog-actions"><button type="button" id="appearance-cancel" class="button button-quiet">Batal</button><button type="button" id="appearance-save" class="button button-primary">Simpan tampilan</button></div>
+  </dialog>
+  <input id="restore-input" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="database.js"></script>
+  <script src="appearance.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

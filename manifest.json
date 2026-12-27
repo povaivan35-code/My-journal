@@ -1,0 +1,10 @@
+{
+  "name": "My Journal - Personal Trading PnL Calendar",
+  "short_name": "My Journal",
+  "description": "A private personal trading PnL calendar.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#10111a",
+  "theme_color": "#11121b",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
