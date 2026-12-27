@@ -11,7 +11,7 @@
     ['Emas hitam', set('#d9a82e', '#0e0d0a', '#1c1a13', '#946c0a', '#f8f5ec')],
     ['Merah marun', set('#e5566d', '#180b0e', '#281318', '#b32f47', '#fbf0f1')]
   ];
-  const DEFAULTS = () => ({ colors: structuredClone(BASE), dim: 55, glass: 82 });
+  const DEFAULTS = () => ({ colors: structuredClone(BASE), dim: 0, glass: 45, v: 2 });
   const VARS = ['--purple', '--purple2', '--on-accent', '--bg', '--bg2', '--panel', '--panel2', '--line', '--text', '--muted', '--soft'];
   let saved = DEFAULTS(), image = null, draft = null, draftImage = null, imageURL = null, shownImage = null;
 
@@ -27,7 +27,7 @@
       if (/^#[0-9a-f]{6}$/i.test(c)) out.colors[mode][key] = c.toLowerCase();
     }
     const clamp = (n, min, max, d) => Number.isFinite(Number(n)) ? Math.min(max, Math.max(min, Number(n))) : d;
-    out.dim = clamp(value?.dim, 0, 90, out.dim); out.glass = clamp(value?.glass, 40, 100, out.glass);
+    if (value?.v === 2) { out.dim = clamp(value.dim, 0, 90, out.dim); out.glass = clamp(value.glass, 0, 100, out.glass); }
     return out;
   }
 

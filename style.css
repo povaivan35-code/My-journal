@@ -17,7 +17,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;di
 .has-bg{background:var(--bg)}
 .has-bg body::before{display:block;background:linear-gradient(color-mix(in srgb,var(--bg) var(--bg-dim),transparent),color-mix(in srgb,var(--bg) var(--bg-dim),transparent)),var(--bg-image) center/cover no-repeat}
 .has-bg .summary-card,.has-bg .panel{background:color-mix(in srgb,var(--panel) var(--glass),transparent);backdrop-filter:blur(8px)}
-.has-bg .topbar{background:color-mix(in srgb,var(--bg2) var(--glass),transparent);backdrop-filter:blur(8px)}
+.has-bg .summary-card,.has-bg .panel{backdrop-filter:none}
+.has-bg .app-shell{text-shadow:0 1px 3px var(--panel),0 0 6px var(--panel)}
+.has-bg .button-primary{text-shadow:none}
+.big-amount input{font-size:26px!important;font-weight:700;min-width:0}
+#sign-toggle{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);padding:7px 10px;font-weight:700;white-space:nowrap}
+.result-preview{margin:0 0 6px}
+.more-fields summary{cursor:pointer;color:var(--purple);font-size:12px;font-weight:700;padding:8px 0}
+.has-bg .topbar{background:color-mix(in srgb,var(--bg2) var(--glass),transparent);}
 .has-bg .app-footer{background:color-mix(in srgb,var(--bg) 70%,transparent);padding-inline:10px;border-radius:8px}
 .appearance-dialog{max-height:90vh;overflow:auto}
 .appearance-dialog::backdrop{background:rgba(0,0,0,.25);backdrop-filter:none}

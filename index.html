@@ -76,20 +76,17 @@
             <div><span class="eyebrow">DAILY ENTRY</span><h2 id="selected-date-title">December 28, 2026</h2></div>
           </div>
           <form id="entry-form">
-            <div class="result-preview"><strong id="entry-preview" class="positive">$0.00</strong><span id="entry-status" class="status-pill neutral">No entry</span></div>
-            <label class="field-label" for="pair-input">Pair / Instrument <span class="optional">Optional</span></label>
-            <input id="pair-input" type="text" maxlength="24" placeholder="e.g. XAUUSD">
-            <div class="field-row">
-              <label class="field-label" for="wins-input">Wins</label>
-              <label class="field-label" for="losses-input">Losses</label>
-            </div>
-            <div class="field-row">
-              <input id="wins-input" type="number" min="0" step="1" value="0" inputmode="numeric">
-              <input id="losses-input" type="number" min="0" step="1" value="0" inputmode="numeric">
-            </div>
-            <label class="field-label" for="result-input">Daily PnL</label>
-            <div class="amount-wrap"><span id="currency-prefix">$</span><input id="result-input" type="number" step="0.01" placeholder="0.00" inputmode="decimal"><span id="currency-suffix">USD</span></div>
-            <p class="field-hint">Enter a positive amount for profit or a negative amount for loss.</p>
+            <label class="field-label" for="result-input">Profit / loss hari ini</label>
+            <div class="amount-wrap big-amount"><span id="currency-prefix">$</span><input id="result-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><button type="button" id="sign-toggle" aria-label="Ganti tanda plus atau minus">+/−</button><span id="currency-suffix">USD</span></div>
+            <p class="field-hint">Ketik angka saja untuk profit. Beri tanda minus (−) di depan untuk loss.</p>
+            <div class="result-preview"><strong id="entry-preview">$0.00</strong><span id="entry-status" class="status-pill neutral">No entry</span></div>
+            <details id="more-fields" class="more-fields"><summary>Detail tambahan (opsional)</summary>
+              <label class="field-label" for="pair-input">Pair / Instrument</label>
+              <input id="pair-input" type="text" maxlength="24" placeholder="e.g. XAUUSD">
+              <div class="field-row"><label class="field-label" for="wins-input">Wins</label><label class="field-label" for="losses-input">Losses</label></div>
+              <div class="field-row"><input id="wins-input" type="number" min="0" step="1" inputmode="numeric" placeholder="otomatis"><input id="losses-input" type="number" min="0" step="1" inputmode="numeric" placeholder="otomatis"></div>
+              <p class="field-hint">Kalau dikosongkan, profit dihitung 1 win dan loss dihitung 1 loss.</p>
+            </details>
             <div class="attachment-heading"><label class="field-label">Screenshots <span id="screenshot-count" class="optional">0 attached</span></label><button type="button" id="add-images" class="text-button">＋ Add images</button></div>
             <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
             <div id="image-list" class="image-list"><div class="empty-images">No screenshots yet</div></div>
@@ -116,7 +113,7 @@
     <div class="menu-divider"></div>
     <button class="menu-item" data-menu-action="appearance"><span>◐</span>Tampilan &amp; latar</button>
     <button class="menu-item" data-menu-action="about"><span>ⓘ</span>About</button>
-    <div class="menu-bottom"><span>My Journal · v2.1</span><button id="close-menu" class="button button-quiet">Close menu</button></div>
+    <div class="menu-bottom"><span>My Journal · v2.2</span><button id="close-menu" class="button button-quiet">Close menu</button></div>
   </nav>
 
   <dialog id="settings-dialog" class="app-dialog">
@@ -146,7 +143,7 @@
     <input type="file" id="bg-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
     <p id="bg-status" class="field-hint" role="status"></p>
     <label class="field-label" for="bg-dim">Redupkan gambar</label><input type="range" id="bg-dim" min="0" max="90">
-    <label class="field-label" for="bg-glass">Kepekatan kartu</label><input type="range" id="bg-glass" min="40" max="100">
+    <label class="field-label" for="bg-glass">Kepekatan kartu</label><input type="range" id="bg-glass" min="0" max="100">
     <div class="dialog-actions"><button type="button" id="appearance-cancel" class="button button-quiet">Batal</button><button type="button" id="appearance-save" class="button button-primary">Simpan tampilan</button></div>
   </dialog>
   <input id="restore-input" type="file" accept="application/json,.json" hidden>

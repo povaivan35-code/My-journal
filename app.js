@@ -100,15 +100,29 @@
     state.existingImages = entry?.images ? [...entry.images] : [];
     $('selected-date-title').textContent = formatDate(date);
     $('pair-input').value = entry?.pair || '';
-    $('wins-input').value = entry?.wins ?? 0;
-    $('losses-input').value = entry?.losses ?? 0;
+    $('wins-input').value = entry && !entry.autoCount ? entry.wins : '';
+    $('losses-input').value = entry && !entry.autoCount ? entry.losses : '';
+    $('more-fields').open = Boolean(entry && (entry.pair || !entry.autoCount && (entry.wins || entry.losses)));
     $('result-input').value = entry ? entry.pnl : '';
     $('notes-input').value = entry?.notes || '';
     updateEntryPreview(); renderCalendar(); renderImages();
   }
 
+  /* "150" = profit, "-150" = loss. Returns null when empty, NaN when unreadable. */
+  function parseAmount(text) {
+    let s = String(text).replace(/\s/g, '').replace(/−/g, '-');
+    if (!s) return null;
+    const dotDecimal = state.settings.currency === 'USD';
+    const thousands = dotDecimal ? ',' : '.', decimal = dotDecimal ? '.' : ',';
+    const grouped = new RegExp(`^[+-]?\\d{1,3}(\\${thousands}\\d{3})+(\\${decimal}\\d*)?$`);
+    if (grouped.test(s)) s = s.split(thousands).join('').replace(decimal, '.');
+    else s = s.replace(',', '.');
+    return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+  }
+
   function updateEntryPreview() {
-    const raw = Number($('result-input').value || 0), hasValue = $('result-input').value.trim() !== '';
+    const parsed = parseAmount($('result-input').value), raw = parsed || 0, hasValue = Number.isFinite(parsed);
+    $('currency-suffix').textContent = state.settings.currency; $('currency-prefix').textContent = { USD: '$', IDR: 'Rp', EUR: '€' }[state.settings.currency];
     const preview = $('entry-preview'); preview.textContent = `${raw > 0 ? '+' : raw < 0 ? '−' : ''}${formatMoney(Math.abs(raw))}`;
     preview.className = raw > 0 ? 'positive' : raw < 0 ? 'negative' : '';
     const status = $('entry-status'); status.textContent = !hasValue ? 'No entry' : raw > 0 ? 'Profit' : raw < 0 ? 'Loss' : 'Break-even';
@@ -118,12 +132,15 @@
   async function saveCurrentEntry(event) {
     event.preventDefault();
     const pnlText = $('result-input').value.trim();
-    const wins = Math.max(0, Math.floor(Number($('wins-input').value || 0)));
-    const losses = Math.max(0, Math.floor(Number($('losses-input').value || 0)));
+    const amount = parseAmount(pnlText);
+    if (Number.isNaN(amount)) { showToast('Angka profit/loss tidak terbaca. Contoh: 150 atau -75.'); return; }
+    const autoCount = !$('wins-input').value && !$('losses-input').value;
+    const wins = autoCount ? Number(amount > 0) : Math.max(0, Math.floor(Number($('wins-input').value || 0)));
+    const losses = autoCount ? Number(amount < 0) : Math.max(0, Math.floor(Number($('losses-input').value || 0)));
     const hasContent = pnlText !== '' || wins || losses || $('pair-input').value.trim() || $('notes-input').value.trim() || state.existingImages.length || state.pendingImages.length;
     if (!hasContent) { showToast('Add a PnL result, trade count, note or screenshot first.'); return; }
     const images = [...state.existingImages, ...await Promise.all(state.pendingImages.map(async file => ({ name: file.name, type: file.type, blob: file })) )];
-    const entry = { date: state.selectedDate, pnl: pnlText === '' ? 0 : Number(pnlText), wins, losses, pair: $('pair-input').value.trim(), notes: $('notes-input').value.trim(), images, updatedAt: new Date().toISOString() };
+    const entry = { date: state.selectedDate, pnl: amount ?? 0, wins, losses, autoCount, pair: $('pair-input').value.trim(), notes: $('notes-input').value.trim(), images, updatedAt: new Date().toISOString() };
     try {
       await JournalDB.saveEntry(entry);
       state.entries = await JournalDB.getAllEntries(); state.pendingImages = []; state.existingImages = [...images];
@@ -136,7 +153,7 @@
     try {
       await JournalDB.deleteEntry(state.selectedDate);
       state.entries = await JournalDB.getAllEntries(); state.pendingImages = []; state.existingImages = [];
-      $('pair-input').value = ''; $('wins-input').value = 0; $('losses-input').value = 0; $('result-input').value = ''; $('notes-input').value = '';
+      $('pair-input').value = ''; $('wins-input').value = ''; $('losses-input').value = ''; $('result-input').value = ''; $('notes-input').value = '';
       renderAll(); renderImages(); updateEntryPreview(); showToast('Daily entry cleared. Equity recalculated.');
     } catch (error) { console.error(error); showToast('Could not clear this entry.'); }
   }
@@ -182,6 +199,7 @@
     $('entry-form').addEventListener('submit', saveCurrentEntry);
     $('clear-entry').addEventListener('click', clearCurrentEntry);
     $('result-input').addEventListener('input', updateEntryPreview);
+    $('sign-toggle').addEventListener('click', () => { const input = $('result-input'), v = input.value.trim(); input.value = /^[-−]/.test(v) ? v.slice(1) : `-${v.replace(/^\+/, '')}`; input.focus(); updateEntryPreview(); });
     $('add-images').addEventListener('click', () => $('image-input').click());
     $('image-input').addEventListener('change', event => {
       const files = [...event.target.files].filter(file => file.type.startsWith('image/'));
@@ -203,7 +221,7 @@
       if (action === 'backup') await exportBackup();
       if (action === 'restore') $('restore-input').click();
       if (action === 'appearance') Appearance.open();
-      if (action === 'about') openInfo('About My Journal', '<p>A private, local-first trading PnL calendar. Your journal entries and screenshots stay in this browser on this device unless you export a backup.</p><p><strong>Version 2.1</strong></p>');
+      if (action === 'about') openInfo('About My Journal', '<p>A private, local-first trading PnL calendar. Your journal entries and screenshots stay in this browser on this device unless you export a backup.</p><p><strong>Version 2.2</strong></p>');
     });
     $('settings-form').addEventListener('submit', async event => {
       event.preventDefault(); state.settings.startingBalance = Number($('starting-balance').value || 0); state.settings.currency = $('currency-select').value;
